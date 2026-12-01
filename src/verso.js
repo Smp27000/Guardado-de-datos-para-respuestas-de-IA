@@ -24,7 +24,7 @@ async function generarVerso(id) {
 
   // paso 6: Leemos la URL, el modelo, la clave y el idioma del verso desde .env
   const apiUrl = process.env.NVIDIA_API_URL || 'https://api.groq.com/openai/v1/chat/completions';
-  const modelo = process.env.NVIDIA_TEXT_MODEL || 'llama-3.3-70b-versatile';
+  const modelo = process.env.NVIDIA_TEXT_MODEL || 'openai/gpt-oss-20b';
   const apiKey = process.env.GROQ_API_KEY || process.env.NVIDIA_API_KEY;
   const idioma = process.env.VERSO_IDIOMA || 'English';
 
