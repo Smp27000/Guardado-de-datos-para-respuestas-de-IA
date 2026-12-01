@@ -22,9 +22,10 @@ async function generarVerso(id) {
     return fs.readFileSync(rutaArchivo, 'utf-8');
   }
 
-  // paso 6: Leemos la URL, el modelo y el idioma del verso desde .env
-  const apiUrl = process.env.NVIDIA_API_URL || 'https://integrate.api.nvidia.com/v1/chat/completions';
-  const modelo = process.env.NVIDIA_TEXT_MODEL || 'openai/gpt-oss-20b';
+  // paso 6: Leemos la URL, el modelo, la clave y el idioma del verso desde .env
+  const apiUrl = process.env.NVIDIA_API_URL || 'https://api.groq.com/openai/v1/chat/completions';
+  const modelo = process.env.NVIDIA_TEXT_MODEL || 'llama-3.3-70b-versatile';
+  const apiKey = process.env.GROQ_API_KEY || process.env.NVIDIA_API_KEY;
   const idioma = process.env.VERSO_IDIOMA || 'English';
 
   // paso 7: Construimos los mensajes de sistema y usuario en el idioma configurado
@@ -46,7 +47,7 @@ async function generarVerso(id) {
     signal: AbortSignal.timeout(30000),
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${process.env.NVIDIA_API_KEY}`
+      'Authorization': `Bearer ${apiKey}`
     },
     body: JSON.stringify({
       model: modelo,
