@@ -2,31 +2,58 @@
 process.loadEnvFile();
 
 // paso 2: Importamos las funciones de cada módulo
-const { guardarMundo } = require('./mundo');
-const { generarDescripcion } = require('./texto');
-const { generarImagen } = require('./imagen');
+const { crearMundo } = require('./mundo');
+const { generarVerso } = require('./verso');
+const { generarVoz } = require('./voz');
 
-// paso 3: Función principal autoejecutable que coordina todo el programa
+// paso 3: Función auxiliar para mapear errores técnicos a mensajes claros en español
+function obtenerMensajeError(error) {
+  if (error.name === 'TimeoutError') {
+    return 'El servicio tardó demasiado en responder.';
+  }
+  if (error instanceof TypeError) {
+    return 'No se pudo conectar. Revisa tu internet o la URL.';
+  }
+  if (error.status === 401 || error.status === 403) {
+    return 'La API key no es válida. Revisa tu archivo .env.';
+  }
+  if (error.status === 402 || error.status === 429) {
+    const espera = error.retryAfter ? ` (reintentar en ${error.retryAfter}s)` : '';
+    return `Superaste el límite gratuito. Espera un momento${espera}.`;
+  }
+  if (error.status === 404 || error.status === 410) {
+    return 'El modelo o la URL no existen. Revisa tu configuración.';
+  }
+  if (error.status === 400) {
+    return 'El servicio rechazó la petición. Revisa el modelo, la voz o que el verso no supere los 200 caracteres.';
+  }
+  return error.message;
+}
+
+// paso 4: Función principal que orquesta los pasos 1 a 3
 async function main() {
   try {
-    // paso 4: Obtenemos los argumentos enviados por consola ignorando node y la ruta del script
     const argumentos = process.argv.slice(2);
 
-    console.log('=== INICIANDO MUNDOS-IA ===');
+    console.log('=== INICIANDO VERSOS-IA ===');
 
-    // paso 5: Guardamos los datos en el JSON y obtenemos el objeto del mundo
-    const datosMundo = guardarMundo(argumentos);
+    // paso 5: Paso 1 - Validar argumentos, crear el mundo y guardarlo en JSON
+    console.log('Paso 1: Creando o cargando el mundo...');
+    const datosMundo = crearMundo(argumentos);
 
-    // paso 6: Generamos u obtenemos la descripción textual con la IA
-    const descripcion = await generarDescripcion(datosMundo);
+    // paso 6: Paso 2 - Releer el JSON y generar el verso con el modelo de lenguaje
+    console.log('Paso 2: Generando o leyendo el verso...');
+    const verso = await generarVerso(datosMundo.id);
 
-    // paso 7: Generamos u obtenemos la imagen correspondiente
-    await generarImagen(datosMundo.id, descripcion);
+    // paso 7: Paso 3 - Convertir el verso en audio y guardarlo en .wav
+    console.log('Paso 3: Generando o verificando el audio...');
+    await generarVoz(datosMundo.id, verso);
 
     console.log('=== PROCESO COMPLETADO CON ÉXITO ===');
   } catch (error) {
-    // paso 8: Capturamos cualquier error general durante la ejecución
-    console.log('Ocurrió un error en el flujo principal:', error.message);
+    // paso 8: Mostramos el mensaje mapeado en español y marcamos código de salida 1
+    console.error('Error:', obtenerMensajeError(error));
+    process.exitCode = 1;
   }
 }
 

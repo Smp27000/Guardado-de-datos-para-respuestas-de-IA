@@ -1,14 +1,21 @@
 {
-  "name": "taller2",
+  "name": "versos-ia",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Programa de consola en Node.js que crea mundos imaginarios, genera versos con IA y los convierte en audio.",
+  "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "nodejs",
+    "ia",
+    "versos",
+    "audio",
+    "sena",
+    "cli"
+  ],
+  "author": "Aprendiz SENA",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
